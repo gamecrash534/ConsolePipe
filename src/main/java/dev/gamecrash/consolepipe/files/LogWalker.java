@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 public class LogWalker implements Iterable<Path> {
     private final Path directory;
     @Getter
-    private Set<Path> result;
+    private LogSet result;
 
     public LogWalker(Path directory) {
         this.directory = directory;
@@ -28,8 +28,9 @@ public class LogWalker implements Iterable<Path> {
 
     public LogWalker walk() throws IOException {
         try (Stream<Path> walker = Files.walk(directory, 1)) {
-            result = walker.filter(Files::isRegularFile)
-                .collect(Collectors.toSet());
+            result = new LogSet(
+                walker.filter(Files::isRegularFile).collect(Collectors.toSet())
+            );
         }
 
         return this;
